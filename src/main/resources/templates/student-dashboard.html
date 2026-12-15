@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard - Digital Memory Box</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            background: #f0f2f5;
+            color: #333;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        /* Header */
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .header h1 { color: #333; font-size: 26px; }
+        .header h1 span { color: #667eea; }
+        .header .user-info { display: flex; align-items: center; gap: 15px; }
+        
+        /* Main Layout Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        @media (max-width: 1024px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-danger { background: #ef5350; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-secondary { background: #9ca3af; color: white; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        
+        /* Cards */
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Forms */
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #4b5563;
+            font-size: 13px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f9fafb;
+            transition: 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #667eea;
+            background: white;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        /* Announcements */
+        .announcement {
+            background: #f9fafb;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .announcement.high { border-left-color: #ef5350; background: #fef2f2; }
+        .announcement h3 { color: #1f2937; margin-bottom: 5px; font-size: 15px; }
+        .announcement .meta { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
+        .announcement .message { color: #4b5563; font-size: 14px; }
+
+        /* Search Bar */
+        .search-form { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-form input { flex: 1; padding: 10px 15px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+        
+        /* Memory Grid inside Vault */
+        .memories-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 600px) { .memories-grid { grid-template-columns: 1fr; } }
+
+        .memory-card {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+        }
+        .memory-card.password { border-left-color: #f59e0b; }
+        .memory-card.note { border-left-color: #10b981; }
+        .memory-card.photo { border-left-color: #3b82f6; }
+        
+        .memory-card .type-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #e5e7eb;
+            color: #4b5563;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .memory-card h3 { color: #1f2937; margin-bottom: 12px; font-size: 15px; font-weight: 500; }
+        .memory-card .actions { display: flex; gap: 8px; }
+        .memory-card .actions .btn { padding: 6px 10px; font-size: 12px; }
+        
+        /* Demos Box */
+        .demo-section {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .demo-section h2 { border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px; margin-bottom: 15px; font-size: 16px; color: white; }
+        .demo-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .demo-btn {
+            padding: 10px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .demo-btn:hover { background: white; color: #667eea; }
+        
+        .empty-state { text-align: center; padding: 30px; color: #9ca3af; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- HEADER -->
+        <div class="header">
+            <h1>📦 Digital <span>Memory Box</span></h1>
+            <div class="user-info">
+                <span>👋 Welcome, <strong th:text="${student.fullName}">Student</strong></span>
+                <a href="/student/export-vault" class="btn btn-success" style="background: #3b82f6;">📥 Backup Vault</a>
+                <a href="/logout" class="btn btn-danger">Logout</a>
+            </div>
+        </div>
+        
+        <!-- MAIN DASHBOARD GRID -->
+        <div class="dashboard-grid">
+            
+            <!-- ================= LEFT COLUMN ================= -->
+            <div>
+                <!-- DEMOS SECTION -->
+                <div class="demo-section">
+                    <h2>🎓 Data Structure Demos</h2>
+                    <div class="demo-buttons">
+                        <a href="/student/tree-demo" class="demo-btn">🌳 Tree Traversals</a>
+                        <a href="/student/graph-demo" class="demo-btn">🕸️ Graph Traversals</a>
+                        <a href="/student/sort-demo" class="demo-btn">🔢 Sorting Algos</a>
+                        <a href="/student/search-compare" class="demo-btn">🔍 Search Comparison</a>
+                    </div>
+                </div>
+
+                <!-- MEMORIES VAULT -->
+                <div class="card">
+                    <h2 style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                        <span>🗃️ Your Vault (<span th:text="${memories.size()}">0</span>)</span>
+                        <a href="/student/password-pattern" class="btn btn-warning" style="font-size:12px; padding: 6px 12px;">🔐 Backtracking</a>
+                    </h2>
+                    
+                    <!-- Search Bar -->
+                    <form method="GET" action="/student/search" class="search-form">
+                        <input type="text" name="query" placeholder="🔍 Search memories..." th:value="${searchQuery}">
+                        <button type="submit" class="btn btn-primary">Search</button>
+                        <a href="/student/dashboard" class="btn btn-secondary">Clear</a>
+                    </form>
+                    
+                    <div th:if="${memories.isEmpty()}" class="empty-state">
+                        <h3>🔐 No memories found</h3>
+                        <p>Add your first memory on the right!</p>
+                    </div>
+                    
+                    <div class="memories-grid" th:if="${!memories.isEmpty()}">
+                        <div th:each="memory : ${memories}" class="memory-card" th:classappend="${memory.type.toLowerCase()}">
+                            <span class="type-badge" th:text="${memory.type}">TYPE</span>
+                            <h3 th:text="${memory.title}">Title</h3>
+                            <div class="actions">
+                                <a th:href="@{/student/view-memory/{id}(id=${memory.id})}" class="btn btn-primary">👁️ View</a>
+                                <form th:action="@{/student/delete-memory/{id}(id=${memory.id})}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Delete this memory?')">🗑️</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= RIGHT COLUMN ================= -->
+            <div>
+                <!-- ANNOUNCEMENTS -->
+                <div class="card" th:if="${announcements != null and !announcements.isEmpty()}">
+                    <h2>📢 Teacher Announcements</h2>
+                    <div th:each="ann : ${announcements}" class="announcement" th:classappend="${ann.priority == 'HIGH' ? 'high' : ''}">
+                        <h3>
+                            <span th:if="${ann.priority == 'HIGH'}">🔴 </span>
+                            <span th:text="${ann.title}">Title</span>
+                        </h3>
+                        <div class="meta">By <span th:text="${ann.teacher.fullName}">Teacher</span></div>
+                        <div class="message" th:text="${ann.message}">Message</div>
+                    </div>
+                </div>
+
+                <!-- ADD NEW MEMORY -->
+                <div class="card">
+                    <h2>➕ Add New Memory</h2>
+                    <form method="POST" action="/student/add-memory" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" name="title" placeholder="e.g., College ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select name="type" required>
+                                <option value="NOTE">📝 Note</option>
+                                <option value="PASSWORD">🔑 Password</option>
+                                <option value="PHOTO">📷 Photo</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="display: flex; justify-content: space-between;">
+                                <span>Content (for Note/Password)</span>
+                                <button type="button" onclick="generatePassword()" style="background: none; border: none; color: #667eea; cursor: pointer; font-size: 12px; font-weight: 600; padding: 0;">✨ Auto-Generate</button>
+                            </label>
+                            <textarea name="content" id="contentBox" placeholder="Enter secret content..." style="min-height: 60px;"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>📷 Upload Photo (For Photo type only)</label>
+                            <input type="file" name="file" accept="image/*" style="background: white;">
+                        </div>
+                        <button type="submit" class="btn btn-success" style="width: 100%;">💾 Save Memory</button>
+                    </form>
+                </div>
+
+                <!-- PASSWORD STRENGTH CHECKER -->
+                <div class="card" style="background: #f8fafc;">
+                    <h2>🧪 Stack Demo</h2>
+                    <form method="GET" action="/student/check-password" style="display: flex; gap: 10px;">
+                        <input type="text" name="password" placeholder="Check password strength..." required style="flex:1; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;">
+                        <button type="submit" class="btn btn-primary">Check</button>
+                    </form>
+                    
+                    <div th:if="${passwordStrength != null}" style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px; border: 1px solid #e5e7eb;">
+                        <p style="margin-bottom: 5px;"><strong>Strength:</strong> <span th:text="${passwordStrength.strength}"></span>/100</p>
+                        
+                        <!-- VISUAL PROGRESS BAR -->
+                        <div style="width: 100%; background: #e5e7eb; border-radius: 10px; height: 12px; margin-bottom: 10px;">
+                            <div th:style="'height: 12px; border-radius: 10px; width: ' + ${passwordStrength.strength} + '%; background: ' + (${passwordStrength.strength} >= 70 ? '#10b981' : (${passwordStrength.strength} >= 40 ? '#f59e0b' : '#ef5350'))"></div>
+                        </div>
+                        
+                        <p style="margin-top: 5px; font-size: 13px;"><strong>Brackets Balanced:</strong> <span th:text="${passwordStrength.balanced} ? 'Yes ✅' : 'No ❌'"></span></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function generatePassword() {
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
+            let password = "";
+            for (let i = 0; i < 16; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById("contentBox").value = password;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sorting Algorithms Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .header h1 { color: #333; font-size: 28px; }
+        .header h1 span { color: #667eea; }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        .controls select, .controls button {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .controls button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .stat-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-box .number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .stat-box .label {
+            font-size: 12px;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+        .memory-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        .memory-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .memory-item h3 { color: #333; margin-bottom: 5px; font-size: 16px; }
+        .memory-item .type {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #667eea;
+            color: white;
+            border-radius: 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .memory-item .date {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .comparison > div {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .comparison h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .comparison ol {
+            padding-left: 20px;
+        }
+        .comparison ol li {
+            padding: 5px 0;
+            color: #555;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .algorithm-info {
+            background: #f0f4ff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            color: #555;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔢 Sorting <span>Algorithms</span> Demo</h1>
+            <a href="/student/dashboard" class="btn btn-primary">← Back to Dashboard</a>
+        </div>
+        
+        <div th:if="${sortData.itemCount == 0}" class="card">
+            <div class="empty-state">
+                <h3>📭 No memories yet</h3>
+                <p>Add some memories first to see sorting in action!</p>
+            </div>
+        </div>
+        
+        <div th:if="${sortData.itemCount > 0}">
+            <!-- CONTROLS -->
+            <div class="card">
+                <h2>⚙️ Choose Algorithm & Sort Order</h2>
+                <form method="GET" action="/student/sort-demo">
+                    <div class="controls">
+                        <select name="algorithm">
+                            <option value="insertion" th:selected="${sortData.algorithm == 'insertion'}">
+                                Insertion Sort (O(n²))
+                            </option>
+                            <option value="quick" th:selected="${sortData.algorithm == 'quick'}">
+                                Quick Sort (O(n log n))
+                            </option>
+                            <option value="merge" th:selected="${sortData.algorithm == 'merge'}">
+                                Merge Sort (O(n log n))
+                            </option>
+                        </select>
+                        <select name="sortBy">
+                            <option value="title" th:selected="${sortData.sortBy == 'title'}">
+                                Sort by Title
+                            </option>
+                            <option value="date" th:selected="${sortData.sortBy == 'date'}">
+                                Sort by Date
+                            </option>
+                            <option value="type" th:selected="${sortData.sortBy == 'type'}">
+                                Sort by Type
+                            </option>
+                        </select>
+                        <button type="submit">🔄 Sort</button>
+                    </div>
+                </form>
+                
+                <!-- Algorithm explanation -->
+                <div class="algorithm-info" th:if="${sortData.algorithm == 'insertion'}">
+                    <strong>📌 Insertion Sort:</strong> Builds the sorted array one item at a time. 
+                    Best for small datasets. Time: O(n²)
+                </div>
+                <div class="algorithm-info" th:if="${sortData.algorithm == 'quick'}">
+                    <strong>📌 Quick Sort:</strong> Divide-and-conquer using a pivot element. 
+                    Fast for large datasets. Average Time: O(n log n)
+                </div>
+                <div class="algorithm-info" th:if="${sortData.algorithm == 'merge'}">
+                    <strong>📌 Merge Sort:</strong> Stable divide-and-conquer algorithm. 
+                    Consistent O(n log n) for all cases. Best for large datasets.
+                </div>
+            </div>
+            
+            <!-- STATS -->
+            <div class="card">
+                <h2>📊 Sort Statistics</h2>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="number" th:text="${sortData.itemCount}">0</div>
+                        <div class="label">Items Sorted</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number" th:text="${#numbers.formatDecimal(sortData.durationMillis, 1, 3)}">0.000</div>
+                        <div class="label">Time (ms)</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number" th:text="${sortData.durationNanos}">0</div>
+                        <div class="label">Time (ns)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SORTED RESULTS -->
+            <div class="card">
+                <h2>✅ Sorted Memories</h2>
+                <p style="color: #666; margin-bottom: 15px; font-size: 14px;">
+                    Algorithm: <strong th:text="${sortData.algorithm}">algo</strong> | 
+                    Sorted by: <strong th:text="${sortData.sortBy}">field</strong>
+                </p>
+                <div class="memory-list">
+                    <div th:each="m : ${sortData.sorted}" class="memory-item">
+                        <h3 th:text="${m.title}">Title</h3>
+                        <span class="type" th:text="${m.type}">TYPE</span>
+                        <div class="date" th:text="${m.createdAt}">Date</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- COMPARISON -->
+            <div class="card">
+                <h2>🔍 Before vs After</h2>
+                <div class="comparison">
+                    <div>
+                        <h3>📋 Original Order (Insertion Order)</h3>
+                        <ol>
+                            <li th:each="m : ${sortData.original}" th:text="${m.title}">Title</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <h3>✨ Sorted Order</h3>
+                        <ol>
+                            <li th:each="m : ${sortData.sorted}" th:text="${m.title}">Title</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Search Comparison Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .header h1 { color: #333; font-size: 28px; }
+        .header h1 span { color: #667eea; }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search-form input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .search-form input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        .search-form button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .search-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .algo-box {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 12px;
+            border-top: 5px solid #667eea;
+            transition: 0.3s;
+        }
+        .algo-box.binary {
+            border-top-color: #4caf50;
+        }
+        .algo-box.winner {
+            background: #e8f5e9;
+            border-top-color: #4caf50;
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.2);
+        }
+        .algo-box h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .stat-row:last-child { border-bottom: none; }
+        .stat-row .label { color: #666; font-size: 14px; }
+        .stat-row .value { font-weight: bold; color: #333; font-size: 16px; }
+        .stat-row .value.highlight { color: #667eea; }
+        .winner-banner {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .winner-banner h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .winner-banner p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+        .winner-banner strong {
+            font-size: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 3px 12px;
+            border-radius: 20px;
+        }
+        .memory-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        .memory-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .memory-item h3 { color: #333; margin-bottom: 5px; font-size: 16px; }
+        .memory-item .type {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #667eea;
+            color: white;
+            border-radius: 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .info-box {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            color: #555;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        .info-box strong { color: #667eea; }
+        
+        @media (max-width: 768px) {
+            .comparison { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Search <span>Comparison</span></h1>
+            <a href="/student/dashboard" class="btn btn-primary">← Back to Dashboard</a>
+        </div>
+        
+        <!-- INFO BOX -->
+        <div class="card">
+            <h2>📖 Linear Search vs Binary Search</h2>
+            <div class="info-box">
+                <p>
+                    <strong>Linear Search</strong> checks each element one by one — O(n) time complexity.<br>
+                    <strong>Binary Search</strong> repeatedly divides the sorted array in half — O(log n) time complexity.<br>
+                    <br>
+                    Binary search is <strong>much faster</strong> for large datasets but requires the data to be sorted first.
+                    Try searching for a memory title below to see the performance difference!
+                </p>
+            </div>
+        </div>
+        
+        <!-- SEARCH FORM -->
+        <div class="card">
+            <h2>🔎 Search Memories</h2>
+            <form method="GET" action="/student/search-compare" class="search-form">
+                <input type="text" name="query" 
+                       placeholder="Enter search term (e.g., College, Password, Note...)"
+                       th:value="${searchData.query}" required>
+                <button type="submit">⚡ Compare Searches</button>
+            </form>
+            <p style="color: #999; font-size: 13px; margin-top: 10px;">
+                💡 Tip: You have <strong th:text="${searchData.totalMemories}">0</strong> memories in your vault.
+                More memories = bigger performance difference!
+            </p>
+        </div>
+        
+        <!-- RESULTS -->
+        <div th:if="${searchData.query != null and !searchData.query.isEmpty()}">
+            
+            <!-- WINNER BANNER -->
+            <div class="winner-banner" th:if="${searchData.improvement > 0}">
+                <h3>🏆 Binary Search Wins!</h3>
+                <p>
+                    Binary Search is <strong th:text="${#numbers.formatDecimal(searchData.improvement, 1, 1)} + '%'">0%</strong> 
+                    more efficient than Linear Search
+                </p>
+            </div>
+            
+            <!-- SIDE BY SIDE COMPARISON -->
+            <div class="comparison">
+                
+                <!-- LINEAR SEARCH -->
+                <div class="algo-box" th:classappend="${searchData.improvement <= 0 ? 'winner' : ''}">
+                    <h3>📏 Linear Search (O(n))</h3>
+                    <div class="stat-row">
+                        <span class="label">Matches Found:</span>
+                        <span class="value highlight" th:text="${searchData.linearResults.size()}">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">Comparisons Made:</span>
+                        <span class="value" th:text="${searchData.linearComparisons}">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">Time (microseconds):</span>
+                        <span class="value" th:text="${#numbers.formatDecimal(searchData.linearTimeMicros, 1, 3)}">0.000</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">Time (nanoseconds):</span>
+                        <span class="value" th:text="${searchData.linearTimeNanos}">0</span>
+                    </div>
+                </div>
+                
+                <!-- BINARY SEARCH -->
+                <div class="algo-box binary" th:classappend="${searchData.improvement > 0 ? 'winner' : ''}">
+                    <h3>⚡ Binary Search (O(log n))</h3>
+                    <div class="stat-row">
+                        <span class="label">Matches Found:</span>
+                        <span class="value highlight" th:text="${searchData.binaryResults.size()}">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">Comparisons Made:</span>
+                        <span class="value" th:text="${searchData.binaryComparisons}">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">Time (microseconds):</span>
+                        <span class="value" th:text="${#numbers.formatDecimal(searchData.binaryTimeMicros, 1, 3)}">0.000</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">Time (nanoseconds):</span>
+                        <span class="value" th:text="${searchData.binaryTimeNanos}">0</span>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- MATCHED MEMORIES -->
+            <div class="card">
+                <h2>✅ Search Results for "<span th:text="${searchData.query}"></span>"</h2>
+                
+                <div th:if="${searchData.linearResults.isEmpty()}" class="empty-state">
+                    <h3>🔍 No matches found</h3>
+                    <p>Try a different search term.</p>
+                </div>
+                
+                <div th:if="${!searchData.linearResults.isEmpty()}" class="memory-list">
+                    <div th:each="m : ${searchData.linearResults}" class="memory-item">
+                        <h3 th:text="${m.title}">Title</h3>
+                        <span class="type" th:text="${m.type}">TYPE</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- COMPLEXITY EXPLANATION -->
+            <div class="card">
+                <h2>📊 Complexity Analysis</h2>
+                <div class="info-box">
+                    <p>
+                        <strong>Your dataset:</strong> <span th:text="${searchData.totalMemories}">0</span> memories
+                    </p>
+                    <p style="margin-top: 10px;">
+                        <strong>Linear Search:</strong> Would need up to 
+                        <strong th:text="${searchData.totalMemories}">0</strong> comparisons in worst case.
+                    </p>
+                    <p>
+                        <strong>Binary Search:</strong> Would need only about 
+                        <strong th:text="${#numbers.formatDecimal(Math.log(searchData.totalMemories) / Math.log(2), 1, 1)}">0</strong> 
+                        comparisons in worst case (log₂ n).
+                    </p>
+                    <p style="margin-top: 10px;">
+                        <strong>Conclusion:</strong> As your vault grows, Binary Search will become 
+                        exponentially faster than Linear Search!
+                    </p>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</body>
+</html>
